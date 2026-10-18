@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/sukumaar/yapp/internal/catalog"
 	"github.com/sukumaar/yapp/internal/fileutil"
 	"github.com/sukumaar/yapp/internal/validation"
 	"github.com/sukumaar/yapp/internal/versionconstraint"
@@ -29,16 +30,16 @@ type State struct {
 
 // Install records a YAPP-managed app installation.
 type Install struct {
-	Name            string    `json:"name"`
-	Version         string    `json:"version"`
-	SemanticVersion string    `json:"semanticVersion,omitempty"`
-	Path            string    `json:"path"`
-	ArtifactURL     string    `json:"artifactUrl"`
-	SHA256          string    `json:"sha256"`
-	OS              string    `json:"os"`
-	Arch            string    `json:"arch"`
-	InstalledAt     time.Time `json:"installedAt"`
-	LinkedBinaries  []string  `json:"linkedBinaries,omitempty"`
+	Name            string           `json:"name"`
+	Version         string           `json:"version"`
+	SemanticVersion string           `json:"semanticVersion,omitempty"`
+	Path            string           `json:"path"`
+	ArtifactURL     string           `json:"artifactUrl"`
+	SHA256          string           `json:"sha256"`
+	OS              string           `json:"os"`
+	Arch            string           `json:"arch"`
+	InstalledAt     time.Time        `json:"installedAt"`
+	LinkedBinaries  []catalog.Binary `json:"linkedBinaries,omitempty"`
 }
 
 // Load reads the local registry, returning an empty state when it does not exist.
@@ -90,7 +91,7 @@ func Load(home string) (State, error) {
 	}
 	for appID, install := range result.Apps {
 		for _, binary := range install.LinkedBinaries {
-			if !validation.SafeRelativePath(binary) {
+			if !binary.Valid() {
 				return State{}, fmt.Errorf("unsafe linked binary for %q", appID)
 			}
 		}
@@ -112,8 +113,8 @@ func Load(home string) (State, error) {
 // Record adds or updates an installed app in the local registry.
 func Record(home, appID string, install Install) error {
 	for _, binary := range install.LinkedBinaries {
-		if !validation.SafeRelativePath(binary) {
-			return fmt.Errorf("unsafe linked binary %q", binary)
+		if !binary.Valid() {
+			return fmt.Errorf("unsafe linked binary %q", binary.Path)
 		}
 	}
 	if install.SemanticVersion != "" {

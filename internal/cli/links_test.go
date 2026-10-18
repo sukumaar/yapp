@@ -24,7 +24,7 @@ func TestExistingInstallLinksAndUninstall(t *testing.T) {
 	app := c.Apps["jdk@25"]
 	yapp := filepath.Join(home, ".yapp")
 	for _, binary := range app.LinkedBinaries() {
-		path := filepath.Join(yapp, app.InstallPath, binary)
+		path := filepath.Join(yapp, app.InstallPath, binary.Path)
 		if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 			t.Fatal(err)
 		}
@@ -79,7 +79,7 @@ func TestSymlinkFalseDoesNotExposeAppPath(t *testing.T) {
 	if err := os.Mkdir(filepath.Join(home, ".yapp"), 0o700); err != nil {
 		t.Fatal(err)
 	}
-	c := catalog.Catalog{Apps: map[string]catalog.App{"tool": {InstallMode: &catalog.InstallMode{Symlink: false, Binaries: []string{"bin/tool"}}, Environment: catalog.EnvironmentConfig{Paths: []string{"bin"}}}}}
+	c := catalog.Catalog{Apps: map[string]catalog.App{"tool": {InstallMode: &catalog.InstallMode{Symlink: false, Binaries: []catalog.Binary{{Path: "bin/tool"}}}, Environment: catalog.EnvironmentConfig{Paths: []string{"bin"}}}}}
 	s := state.State{Apps: map[string]state.Install{"tool": {Path: "apps/tool/1"}}}
 	variables, paths, err := shellSettings(c, s)
 	if err != nil {

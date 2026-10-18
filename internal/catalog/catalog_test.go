@@ -1,6 +1,11 @@
 package catalog
 
-import "testing"
+import (
+	"encoding/json"
+	"testing"
+
+	"gopkg.in/yaml.v3"
+)
 
 func TestVersionedIdentifiers(t *testing.T) {
 	for _, id := range []string{"jdk@25", "node@24", "maven@3", "python-standalone@3", "sbt@2", "go@1", "rust@1", "scala@3"} {
@@ -64,11 +69,52 @@ func TestNodeIncludesNPM(t *testing.T) {
 	for _, command := range []string{"bin/node", "bin/npm", "bin/npx"} {
 		found := false
 		for _, linked := range node.LinkedBinaries() {
-			found = found || linked == command
+			found = found || linked.Path == command
 		}
 		if !found {
 			t.Errorf("Node.js does not expose %s", command)
 		}
+	}
+	foundCorepack := false
+	for _, binary := range node.LinkedBinaries() {
+		if binary.Path == "lib/node_modules/corepack/dist/corepack.js" {
+			foundCorepack = true
+			if binary.CommandName() != "corepack" {
+				t.Errorf("Corepack link name = %q", binary.CommandName())
+			}
+		}
+	}
+	if !foundCorepack {
+		t.Error("Node.js does not expose corepack")
+	}
+}
+
+func TestBinaryYAMLShape(t *testing.T) {
+	for _, tt := range []struct {
+		entry string
+		valid bool
+	}{
+		{"[bin/tool]", true},
+		{"[bin/tool, alias]", true},
+		{"[]", false},
+		{"[bin/tool, alias, extra]", false},
+		{"[bin/tool, ../unsafe]", false},
+	} {
+		var binary Binary
+		err := yaml.Unmarshal([]byte(tt.entry), &binary)
+		if got := err == nil && binary.Valid(); got != tt.valid {
+			t.Errorf("entry %s: valid=%v, error=%v", tt.entry, got, err)
+		}
+	}
+}
+
+func TestLegacyLinkedBinaryState(t *testing.T) {
+	var binary Binary
+	if err := json.Unmarshal([]byte(`"bin/tool"`), &binary); err != nil {
+		t.Fatal(err)
+	}
+	if binary.Path != "bin/tool" || binary.CommandName() != "tool" {
+		t.Fatalf("legacy binary = %+v", binary)
 	}
 }
 
@@ -78,11 +124,13 @@ func TestInstallModeValidation(t *testing.T) {
 		config InstallMode
 		valid  bool
 	}{
-		{"enabled", InstallMode{Symlink: true, Binaries: []string{"bin/java", "bin/javac"}}, true},
+		{"enabled", InstallMode{Symlink: true, Binaries: []Binary{{Path: "bin/java"}, {Path: "bin/javac"}}}, true},
 		{"disabled", InstallMode{Symlink: false}, true},
 		{"empty", InstallMode{Symlink: true}, false},
-		{"traversal", InstallMode{Symlink: true, Binaries: []string{"../java"}}, false},
-		{"duplicate name", InstallMode{Symlink: true, Binaries: []string{"bin/java", "other/java"}}, false},
+		{"traversal", InstallMode{Symlink: true, Binaries: []Binary{{Path: "../java"}}}, false},
+		{"duplicate name", InstallMode{Symlink: true, Binaries: []Binary{{Path: "bin/java"}, {Path: "other/java"}}}, false},
+		{"duplicate alias", InstallMode{Symlink: true, Binaries: []Binary{{Path: "bin/java", Name: "tool"}, {Path: "bin/javac", Name: "tool"}}}, false},
+		{"unsafe alias", InstallMode{Symlink: true, Binaries: []Binary{{Path: "bin/java", Name: "../tool"}}}, false},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			c, err := Default()

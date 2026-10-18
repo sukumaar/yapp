@@ -16,7 +16,7 @@ func TestWriteAppInfo(t *testing.T) {
 		InstallPath: "apps/node/24.21.0",
 		ReleaseURL:  "https://nodejs.org/release",
 		Executables: []string{"bin/node"},
-		InstallMode: &catalog.InstallMode{Symlink: true, Binaries: []string{"bin/node", "bin/npm"}},
+		InstallMode: &catalog.InstallMode{Symlink: true, Binaries: []catalog.Binary{{Path: "bin/node"}, {Path: "bin/npm"}}},
 		Artifacts:   []catalog.Artifact{{OS: "linux", Arch: "amd64", Format: "tar.gz", URL: "https://example.test/node.tar.gz", SHA256: "abc123"}},
 	}
 	var output bytes.Buffer

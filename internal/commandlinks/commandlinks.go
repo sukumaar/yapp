@@ -7,11 +7,13 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/sukumaar/yapp/internal/catalog"
 )
 
 // Link checks the entire command set before creating links. Repeated calls are
 // safe. A collision leaves the app installed, but does not partially expose it.
-func Link(home, installPath string, binaries []string) error {
+func Link(home, installPath string, binaries []catalog.Binary) error {
 	if len(binaries) == 0 {
 		return nil
 	}
@@ -21,14 +23,14 @@ func Link(home, installPath string, binaries []string) error {
 	targets := make(map[string]string)
 	var pending []string
 	for _, binary := range binaries {
-		if !safePath(binary) {
-			return fmt.Errorf("unsafe binary path %q", binary)
+		if !binary.Valid() {
+			return fmt.Errorf("unsafe binary path or name %q", binary.Path)
 		}
-		name := filepath.Base(binary)
+		name := binary.CommandName()
 		if _, exists := targets[name]; exists {
 			return fmt.Errorf("duplicate command %q", name)
 		}
-		target := filepath.Join(home, filepath.FromSlash(installPath), filepath.FromSlash(binary))
+		target := filepath.Join(home, filepath.FromSlash(installPath), filepath.FromSlash(binary.Path))
 		resolved, err := filepath.EvalSymlinks(target)
 		if err != nil {
 			return fmt.Errorf("inspect command %s: %w", name, err)
@@ -49,7 +51,7 @@ func Link(home, installPath string, binaries []string) error {
 			return fmt.Errorf("command %s is not an executable file", name)
 		}
 		link := filepath.Join(home, "bin", name)
-		targets[name] = filepath.Join("..", filepath.FromSlash(installPath), filepath.FromSlash(binary))
+		targets[name] = filepath.Join("..", filepath.FromSlash(installPath), filepath.FromSlash(binary.Path))
 		if _, err := os.Lstat(link); os.IsNotExist(err) {
 			pending = append(pending, name)
 		} else if err != nil {
@@ -81,7 +83,7 @@ func Link(home, installPath string, binaries []string) error {
 
 // Remove only unlinks entries whose target matches this installation. It leaves
 // regular files and links belonging to other installations untouched.
-func Remove(home, installPath string, binaries []string) error {
+func Remove(home, installPath string, binaries []catalog.Binary) error {
 	if len(binaries) == 0 {
 		return nil
 	}
@@ -89,13 +91,13 @@ func Remove(home, installPath string, binaries []string) error {
 		return err
 	}
 	for _, binary := range binaries {
-		if !safePath(binary) {
-			return fmt.Errorf("unsafe binary path %q", binary)
+		if !binary.Valid() {
+			return fmt.Errorf("unsafe binary path or name %q", binary.Path)
 		}
 	}
 	for _, binary := range binaries {
-		link := filepath.Join(home, "bin", filepath.Base(binary))
-		target := filepath.Join("..", filepath.FromSlash(installPath), filepath.FromSlash(binary))
+		link := filepath.Join(home, "bin", binary.CommandName())
+		target := filepath.Join("..", filepath.FromSlash(installPath), filepath.FromSlash(binary.Path))
 		if owned(link, target) {
 			if err := os.Remove(link); err != nil {
 				return fmt.Errorf("unlink %s: %w", link, err)

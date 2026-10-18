@@ -132,7 +132,7 @@ func installApp(ctx context.Context, args []string, stdout io.Writer) error {
 			if err := commandlinks.Link(yappHome, installed.Path, app.LinkedBinaries()); err != nil {
 				return fmt.Errorf("%s is installed, but command linking failed: %w", app.Name, err)
 			}
-			var obsolete []string
+			var obsolete []catalog.Binary
 			for _, old := range installed.LinkedBinaries {
 				if !slices.Contains(app.LinkedBinaries(), old) {
 					obsolete = append(obsolete, old)
@@ -298,12 +298,15 @@ func writeAppInfo(w io.Writer, id string, app catalog.App, installed state.Insta
 	}
 	fmt.Fprintf(&output, "Install path: ~/.yapp/%s\n", app.InstallPath)
 
-	commands := append([]string(nil), app.LinkedBinaries()...)
+	var commands []string
+	for _, binary := range app.LinkedBinaries() {
+		commands = append(commands, binary.CommandName())
+	}
 	if len(commands) == 0 {
 		commands = append(commands, app.Executables...)
-	}
-	for i := range commands {
-		commands[i] = filepath.Base(commands[i])
+		for i := range commands {
+			commands[i] = filepath.Base(commands[i])
+		}
 	}
 	sort.Strings(commands)
 	fmt.Fprintf(&output, "Commands:     %s\n", strings.Join(commands, ", "))

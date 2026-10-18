@@ -4,6 +4,7 @@ package catalog
 import (
 	"bytes"
 	_ "embed"
+	"encoding/json"
 	"fmt"
 	"io"
 	"net/url"
@@ -47,10 +48,57 @@ type App struct {
 // When present, per-app environment.paths are not added to PATH.
 type InstallMode struct {
 	Symlink  bool     `yaml:"symlink"`
-	Binaries []string `yaml:"binaries"`
+	Binaries []Binary `yaml:"binaries"`
 }
 
-func (a App) LinkedBinaries() []string {
+// Binary names an installed executable and optionally overrides its link name.
+type Binary struct {
+	Path string `json:"path"`
+	Name string `json:"name,omitempty"`
+}
+
+func (b *Binary) UnmarshalYAML(node *yaml.Node) error {
+	if node.Kind == yaml.ScalarNode { // Accept existing catalog entries.
+		return node.Decode(&b.Path)
+	}
+	var parts []string
+	if err := node.Decode(&parts); err != nil {
+		return err
+	}
+	if len(parts) < 1 || len(parts) > 2 {
+		return fmt.Errorf("binary must contain a path and optional link name")
+	}
+	b.Path = parts[0]
+	if len(parts) == 2 {
+		b.Name = parts[1]
+	}
+	return nil
+}
+
+func (b *Binary) UnmarshalJSON(data []byte) error {
+	var legacy string
+	if err := json.Unmarshal(data, &legacy); err == nil {
+		*b = Binary{Path: legacy}
+		return nil
+	}
+	type alias Binary
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	return decoder.Decode((*alias)(b))
+}
+
+func (b Binary) CommandName() string {
+	if b.Name != "" {
+		return b.Name
+	}
+	return path.Base(b.Path)
+}
+
+func (b Binary) Valid() bool {
+	return validRelativePath(b.Path) && (b.Name == "" || validRelativePath(b.Name) && path.Base(b.Name) == b.Name)
+}
+
+func (a App) LinkedBinaries() []Binary {
 	if a.InstallMode != nil && a.InstallMode.Symlink {
 		return a.InstallMode.Binaries
 	}
@@ -149,10 +197,10 @@ func (c Catalog) Validate() error {
 			}
 			seen := make(map[string]bool)
 			for _, binary := range a.Binaries {
-				if !validRelativePath(binary) {
-					return fmt.Errorf("app %q has unsafe install_mode binary %q", id, binary)
+				if !binary.Valid() {
+					return fmt.Errorf("app %q has unsafe install_mode binary %q", id, binary.Path)
 				}
-				name := path.Base(binary)
+				name := binary.CommandName()
 				if seen[name] {
 					return fmt.Errorf("app %q exposes duplicate command %q", id, name)
 				}

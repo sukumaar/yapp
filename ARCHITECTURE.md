@@ -126,14 +126,14 @@ Dependency order is retained for legacy per-app PATH entries. Isolated apps shar
 install_mode:
   symlink: true
   binaries:
-    - bin/java
-    - bin/javac
-    - bin/javap
-    - bin/jar
-    - bin/jshell
+    - [bin/java]
+    - [bin/javac]
+    - [bin/javap]
+    - [bin/jar]
+    - [bin/jshell]
 ```
 
-Binary paths are relative to the installation; their basenames become relative symlinks in `~/.yapp/bin`. Paths must be safe and command names unique within the app. Linking verifies executable targets remain inside the installation and checks the entire command set for collisions before adding links. Existing entries are never overwritten; a collision reports the path and existing target while leaving the package installed. Identical links are accepted on retries. Failed link creation rolls back newly created links.
+Each binary entry is `[relative/path]` or `[relative/path, link-name]`. The path identifies an executable within the installation; the optional second value names its symlink in `~/.yapp/bin`. Without it, YAPP uses the path's basename. For example, `[lib/node_modules/corepack/dist/corepack.js, corepack]` creates `~/.yapp/bin/corepack`. Paths and names must be safe, and command names unique within the app. Linking verifies executable targets remain inside the installation and checks the entire command set for collisions before adding links. Existing entries are never overwritten; a collision reports the path and existing target while leaving the package installed. Identical links are accepted on retries. Failed link creation rolls back newly created links.
 
 With `symlink: false`, no commands are linked. Whenever `install_mode` is present, `environment.paths` is ignored so it cannot bypass the explicit binary list. Apps without this section retain legacy PATH behavior. Environment variables are still applied independently.
 

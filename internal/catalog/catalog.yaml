@@ -33,9 +33,16 @@ apps:
     install_mode:
       symlink: true
       binaries:
-        - bin/node
-        - bin/npm
-        - bin/npx
+        - [bin/node]
+        - [bin/npm]
+        - [bin/npx]
+        - [lib/node_modules/corepack/dist/corepack.js, corepack]
+        - [lib/node_modules/npm/bin/npm-cli.js, npm-cli]
+        - [lib/node_modules/npm/bin/npx-cli.js, npx-cli]
+        - [lib/node_modules/corepack/dist/pnpm.js, pnpm]
+        - [lib/node_modules/corepack/dist/pnpx.js, pnpx]
+        - [lib/node_modules/corepack/dist/yarn.js, yarn]
+        - [lib/node_modules/corepack/dist/yarnpkg.js, yarnpkg]
   jdk@25:
     name: Eclipse Temurin JDK 25
     version: 25.0.4.1+1
@@ -66,11 +73,11 @@ apps:
     install_mode:
       symlink: true
       binaries:
-        - bin/java
-        - bin/javac
-        - bin/javap
-        - bin/jar
-        - bin/jshell
+        - [bin/java]
+        - [bin/javac]
+        - [bin/javap]
+        - [bin/jar]
+        - [bin/jshell]
     environment:
       variables:
         JAVA_HOME: .
@@ -103,7 +110,7 @@ apps:
     install_mode:
       symlink: true
       binaries:
-        - bin/mvn
+        - [bin/mvn]
     depends_on:
       - name: jdk
         version: "25.x"
@@ -137,9 +144,9 @@ apps:
     install_mode:
       symlink: true
       binaries:
-        - bin/python3
-        - bin/python3.14
-        - bin/pip3
+        - [bin/python3]
+        - [bin/python3.14]
+        - [bin/pip3]
   sbt@2:
     name: sbt
     version: 2.0.9
@@ -170,7 +177,7 @@ apps:
     install_mode:
       symlink: true
       binaries:
-        - bin/sbt
+        - [bin/sbt]
     depends_on:
       - name: jdk
         version: ">=17"
@@ -204,8 +211,8 @@ apps:
     install_mode:
       symlink: true
       binaries:
-        - bin/go
-        - bin/gofmt
+        - [bin/go]
+        - [bin/gofmt]
   rust@1:
     name: Rust
     version: 1.98.0
@@ -236,8 +243,8 @@ apps:
     install_mode:
       symlink: true
       binaries:
-        - rustc/bin/rustc
-        - cargo/bin/cargo
+        - [rustc/bin/rustc]
+        - [cargo/bin/cargo]
   scala@3:
     name: Scala
     version: 3.9.0
@@ -268,9 +275,9 @@ apps:
     install_mode:
       symlink: true
       binaries:
-        - bin/scala
-        - bin/scalac
-        - bin/scaladoc
+        - [bin/scala]
+        - [bin/scalac]
+        - [bin/scaladoc]
     depends_on:
       - name: jdk
         version: ">=17"

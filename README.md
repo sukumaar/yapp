@@ -49,7 +49,7 @@ YAPP is for the tools you use to write, run, compile, test, and package software
 | --- | --- | --- | --- |
 | `jdk@25` | Eclipse Temurin JDK | 25 | `java`, `javac`, `javap`, `jar`, `jshell` |
 | `maven@3` | Apache Maven | 3.9.16 | `mvn` |
-| `node@24` | Node.js | 24.21.0 (includes npm 11.19.0) | `node`, `npm`, `npx` |
+| `node@24` | Node.js | 24.21.0 (includes npm 11.19.0) | `node`, `npm`, `npx`, `corepack`, `npm-cli`, `npx-cli`, `pnpm`, `pnpx`, `yarn`, `yarnpkg` |
 | `python-standalone@3` | Python (Astral standalone) | 3.14.8 | `python3`, `python3.14`, `pip3` |
 | `sbt@2` | sbt | 2.0.9 | `sbt` |
 | `go@1` | Go | 1.27.1 | `go`, `gofmt` |
@@ -98,7 +98,7 @@ yapp version
 yapp help
 ```
 
-YAPP checks each download's checksum. The JDK provides `java`, `javac`, `javap`, `jar`, and `jshell` in `~/.yapp/bin`; Maven provides `mvn`; Node.js provides `node`, `npm`, and `npx`; Python provides `python3`, `python3.14`, and `pip3`; Go provides `go` and `gofmt`; Rust provides `rustc` and `cargo`; Scala provides `scala`, `scalac`, and `scaladoc`.
+YAPP checks each download's checksum. The JDK provides `java`, `javac`, `javap`, `jar`, and `jshell` in `~/.yapp/bin`; Maven provides `mvn`; Node.js provides `node`, `npm`, `npx`, `corepack`, `npm-cli`, `npx-cli`, `pnpm`, `pnpx`, `yarn`, and `yarnpkg`; Python provides `python3`, `python3.14`, and `pip3`; Go provides `go` and `gofmt`; Rust provides `rustc` and `cargo`; Scala provides `scala`, `scalac`, and `scaladoc`.
 
 The catalog also defines the short aliases `go` → `go@1` and `rust` → `rust@1`. You can install those tools with `yapp install go` or `yapp install rust`; YAPP records each installation under its versioned catalog ID.
 

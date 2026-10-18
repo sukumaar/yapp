@@ -88,7 +88,7 @@ func Install(ctx context.Context, home, appID string, app catalog.App, artifact 
 		}
 	}
 	for _, executable := range app.LinkedBinaries() {
-		if err := verifyExecutable(filepath.Join(stage, filepath.FromSlash(executable)), executable); err != nil {
+		if err := verifyExecutable(filepath.Join(stage, filepath.FromSlash(executable.Path)), executable.Path); err != nil {
 			return state.Install{}, "", err
 		}
 	}
