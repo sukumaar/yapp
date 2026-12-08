@@ -1,0 +1,32 @@
+---
+const { hero } = Astro.locals.starlightRoute.entry.data;
+---
+
+<section class="hero" data-layout="media-right" aria-labelledby="_top">
+  <div class="hero-info">
+    <h1 id="_top" set:html={hero?.title} />
+    <p class="tagline">{hero?.tagline}</p>
+    <div class="hero-actions">
+      {hero?.actions.map((action) => (
+        <a class:list={['hero-link', action.variant]} href={action.link}>
+          {action.text}
+        </a>
+      ))}
+      <em class="development-status">In early development</em>
+    </div>
+  </div>
+  <div class="hero-image">
+    {hero?.image && 'html' in hero.image && <div set:html={hero.image.html} />}
+  </div>
+</section>
+
+<style>
+  .hero-info { text-align: left; }
+  .tagline { margin-block: 1.5rem; color: var(--muted-foreground); line-height: 1.75; }
+  .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; font-size: var(--sl-text-sm); }
+  .hero-link { padding: 0.625rem 1rem; border: 1px solid var(--foreground); border-radius: 0.375rem; background: var(--foreground); color: var(--background); text-decoration: none; font-weight: 500; }
+  .hero-link.secondary { border-color: var(--border); background: transparent; color: var(--foreground); }
+  .hero-link:hover { opacity: 0.8; }
+  .hero-link:focus-visible { outline: 2px solid var(--foreground); outline-offset: 4px; }
+  .development-status { color: var(--muted-foreground); font-size: inherit; white-space: nowrap; }
+</style>

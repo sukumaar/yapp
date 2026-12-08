@@ -13,6 +13,7 @@ export default defineConfig({
     description: 'Install pinned developer toolchains with YAPP, an open-source CLI for developers and AI coding agents on Linux and macOS.',
     logo: { src: './public/favicon.svg', alt: 'YAPP', replacesTitle: true },
     customCss: ['./src/styles/home.css'],
+    components: { Hero: './src/components/Hero.astro' },
     favicon: '/favicon.svg',
     head: [
       { tag: 'link', attrs: { rel: 'icon', type: 'image/png', href: '/favicon.png' } },

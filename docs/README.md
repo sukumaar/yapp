@@ -18,6 +18,7 @@ npm run dev
 - Documentation: Markdown files in `src/content/docs/docs/`
 - Navigation: `astro.config.mjs`
 - Homepage layout: `src/styles/home.css`
+- Homepage heading, actions, and status label: `src/components/Hero.astro`
 - Theme and header links: the `starlightThemeBlack()` options in `astro.config.mjs`
 
 ## Build

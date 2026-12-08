@@ -42,6 +42,8 @@
 }
 .terminal-prompt { color: var(--muted-foreground); }
 
+
+
 .platform-note { margin-block: 1rem 4rem; color: var(--muted-foreground); font-size: 0.875rem; }
 
 .install-section {
