@@ -1,0 +1,15 @@
+{
+  "name": "yapp-docs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "0.42.11",
+    "astro": "^7.4.14",
+    "starlight-theme-black": "^0.7.2"
+  }
+}

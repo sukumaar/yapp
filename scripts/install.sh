@@ -54,7 +54,7 @@ case "$SHELL_NAME" in
 		;;
 esac
 
-GO_BOOTSTRAP_VERSION=1.27.1
+GO_BOOTSTRAP_VERSION=1.27.5
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
 TARGET_DIR=${HOME:?HOME must be set}/.yapp
 LIB_DIR=$TARGET_DIR/lib
@@ -153,7 +153,7 @@ required_patch=${BASH_REMATCH[3]}
 
 version_satisfies() {
 	local version=$1 major minor patch
-	if [[ ! $version =~ ^(go)?([0-9]+)\.([0-9]+)\.([0-9]+) ]]; then
+	if [[ ! $version =~ ^(go)?([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
 		return 1
 	fi
 	major=${BASH_REMATCH[2]}
@@ -193,11 +193,11 @@ fi
 
 GO=$(command -v go || true)
 if [[ -n $GO ]]; then
-	GO_VERSION=$("$GO" version 2>/dev/null | awk '{ print $3 }' || true)
+	GO_VERSION=$(GOTOOLCHAIN=local "$GO" version 2>/dev/null | awk '{ print $3 }' || true)
 fi
 if [[ -z ${GO_VERSION:-} ]] || ! version_satisfies "$GO_VERSION"; then
 	if [[ -n ${GO_VERSION:-} ]]; then
-		warn "Go ${GO_VERSION#go} is too old; this project requires Go $required_version or newer."
+		warn "Go ${GO_VERSION#go} is unsupported; this project requires stable Go $required_version or newer."
 	else
 		warn "Go was not found in PATH; this project requires Go $required_version or newer."
 	fi
@@ -209,19 +209,19 @@ if [[ -z ${GO_VERSION:-} ]] || ! version_satisfies "$GO_VERSION"; then
 	case "$(uname -s):$(uname -m)" in
 		Linux:x86_64)
 			GO_OS=linux GO_ARCH=amd64
-			GO_SHA256=63d339f0da5ab53635a56f2490a7984dfe12dfcff22ad749f63edaf590168445
+			GO_SHA256=174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91
 			;;
 		Linux:aarch64|Linux:arm64)
 			GO_OS=linux GO_ARCH=arm64
-			GO_SHA256=3450b45a3f9ee8568792736a5c5e70a1f2e9b36c35a8f74958c03e51d7d92bec
+			GO_SHA256=6646f0fca41f88090aef3ebbfc2b93a80b33c329f16f8a140302809eea0ebbdb
 			;;
 		Darwin:x86_64)
 			GO_OS=darwin GO_ARCH=amd64
-			GO_SHA256=8f8f52c6649542cf027bbc9b9c68d1ec042f9f34808a40413f0b8b3f66f3caa4
+			GO_SHA256=830cfc7aa9cac957f03908131bee2a0e0e5d5b22f1596e2b5dcdd8740e1ee597
 			;;
 		Darwin:arm64)
 			GO_OS=darwin GO_ARCH=arm64
-			GO_SHA256=ee215d57e0ec269c60cc9ceca68e6bda321ba9ee5afe24f4b0988703c2d87d12
+			GO_SHA256=fc3e42ad253316ca380b8c79650e5949a2070035240bcba14020400eef19d2b0
 			;;
 		*)
 			fail "Temporary Go download is not configured for $(uname -s)/$(uname -m)."
@@ -266,7 +266,7 @@ else
 fi
 trap 'rm -rf -- "$WORK_DIR"; if [[ -n ${INSTALL_TMP:-} ]]; then rm -f -- "$INSTALL_TMP"; fi' EXIT
 
-step "Building YAPP with $("$GO" version)"
+step "Building YAPP with $(GOTOOLCHAIN=local "$GO" version)"
 (cd "$ROOT" && GOTOOLCHAIN=local "$GO" build -v -trimpath -o "$WORK_DIR/yapp" ./cmd/yapp)
 success "Build complete"
 

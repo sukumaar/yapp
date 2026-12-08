@@ -1,9 +1,8 @@
-// Package catalog loads and validates YAPP's embedded app catalog.
+// Package catalog loads and validates YAPP's app catalog.
 package catalog
 
 import (
 	"bytes"
-	_ "embed"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -18,9 +17,6 @@ import (
 
 	"gopkg.in/yaml.v3"
 )
-
-//go:embed catalog.yaml
-var data []byte
 
 var sha256Pattern = regexp.MustCompile(`^[a-fA-F0-9]{64}$`)
 
@@ -136,11 +132,6 @@ type Artifact struct {
 	URL             string `yaml:"url"`
 	SHA256          string `yaml:"sha256"`
 	StripComponents int    `yaml:"strip_components"`
-}
-
-// Default loads the catalog distributed with the YAPP binary.
-func Default() (Catalog, error) {
-	return Parse(data)
 }
 
 // Parse decodes a catalog and rejects unknown fields or invalid entries.

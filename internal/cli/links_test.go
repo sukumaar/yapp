@@ -17,7 +17,11 @@ func TestExistingInstallLinksAndUninstall(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 	t.Setenv("SHELL", "/bin/bash")
-	c, err := catalog.Default()
+	data, err := os.ReadFile("../catalog/testdata/catalog.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	c, err := catalog.Parse(data)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -31,6 +35,9 @@ func TestExistingInstallLinksAndUninstall(t *testing.T) {
 		if err := os.WriteFile(path, []byte("fixture"), 0o700); err != nil {
 			t.Fatal(err)
 		}
+	}
+	if err := os.WriteFile(filepath.Join(yapp, "catalog.yaml"), data, 0o600); err != nil {
+		t.Fatal(err)
 	}
 	a := app.Artifacts[0]
 	record := state.Install{Name: app.Name, Version: app.Version, Path: app.InstallPath, ArtifactURL: a.URL, SHA256: a.SHA256, OS: a.OS, Arch: a.Arch}

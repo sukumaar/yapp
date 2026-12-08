@@ -1,0 +1,92 @@
+---
+title: Developer toolchains for developers and AI coding agents
+description: Install pinned runtimes, SDKs, and build tools with YAPP. An open-source CLI for developers and AI coding agents on Linux and macOS.
+template: splash
+hero:
+  title: Less setup.<br />More building.
+  tagline: The runtimes, SDKs, and build tools your next project needs. One focused CLI for developers and AI coding agents.
+  layout: media-right
+  image:
+    html: |
+      <div class="terminal-demo" aria-label="Example commands after installing YAPP">
+        <div class="terminal-heading">Your first toolchain</div>
+        <pre><code><span class="terminal-prompt">$</span> yapp update
+      <span class="terminal-prompt">$</span> yapp install go
+      <span class="terminal-prompt">$</span> . "$HOME/.yapp/yapp-env.sh"
+      <span class="terminal-prompt">$</span> go version</code></pre>
+        <div class="terminal-note">Pinned releases. Verified downloads.</div>
+      </div>
+  actions:
+    - text: Install YAPP
+      link: /docs/getting-started/
+    - text: Read the docs
+      link: /docs/commands/
+      variant: secondary
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+<p class="platform-note">An open-source toolchain manager for Linux and macOS with a growing catalog of runtimes, SDKs, and build tools. Supports Bash and Zsh. In early development.</p>
+
+## A small CLI for the tools that matter.
+
+<CardGrid>
+  <Card title="A home for your tools" icon="seti:folder">
+    Install under <code>~/.yapp</code> and expose selected commands through your shell. No sudo required for tool installation.
+  </Card>
+  <Card title="Know what you install" icon="approve-check">
+    Exact versions from a curated catalog. SHA-256 verification before extraction, with verified downloads cached for reuse.
+  </Card>
+  <Card title="Keep the choice yours" icon="setting">
+    Install tools independently. YAPP reports missing runtime requirements and lets you decide what to add.
+  </Card>
+</CardGrid>
+
+## Give your AI coding agent the tools to build.
+
+YAPP runs as a compiled Go binary. An agent with shell access can inspect a supported tool, install its pinned release, and load the environment in the shell that runs the build.
+
+Verified prebuilt archives and reusable downloads help keep setup small. YAPP reports runtime requirements, leaving additional installations to you or your agent.
+
+[Set up YAPP for an AI coding agent](/docs/ai-coding-agents/)
+
+<figure class="benchmark-note" aria-labelledby="benchmark-title" aria-describedby="benchmark-details">
+  <figcaption id="benchmark-title">JDK 25 cold install</figcaption>
+  <p class="benchmark-result">4.20 seconds with YAPP.</p>
+  <div class="benchmark-chart" aria-label="YAPP took 4.20 seconds and Homebrew took 59.04 seconds. Shorter bars mean less time.">
+    <div class="benchmark-row">
+      <div class="benchmark-label"><strong>YAPP</strong><span>4.20 s</span></div>
+      <div class="benchmark-track"><div class="benchmark-bar benchmark-yapp"></div></div>
+    </div>
+    <div class="benchmark-row">
+      <div class="benchmark-label"><strong>Homebrew</strong><span>59.04 s</span></div>
+      <div class="benchmark-track"><div class="benchmark-bar benchmark-homebrew"></div></div>
+    </div>
+  </div>
+  <p id="benchmark-details">One cold-cache run on the same Linux x86_64 machine. Different JDK distributions were used, and Homebrew's time included 32 dependencies. Shorter bars mean less time. Results depend on the machine and workload.</p>
+  <a href="https://github.com/sukumaar/yapp/blob/main/benchmark/results.md">Read the benchmark and logs</a>
+</figure>
+
+<section class="install-section" aria-labelledby="install-title">
+  <div>
+    <h2 id="install-title">From checkout to ready.</h2>
+    <p>Build YAPP from source, then open a new terminal to start installing toolchains.</p>
+    <a href="/docs/getting-started/">Installation guide</a>
+  </div>
+  <div>
+
+```sh wrap title="Install from source"
+git clone https://github.com/sukumaar/yapp.git
+cd yapp
+bash scripts/install.sh
+```
+
+  </div>
+</section>
+
+<div class="catalog-note">
+  <h2>The catalog moves with your tools.</h2>
+  <p>Run <code>yapp update</code> to get published tool definitions. Catalog updates arrive independently of CLI releases.</p>
+  <a href="/docs/catalog/">How the catalog works</a>
+  <a href="https://github.com/sukumaar/yapp-catalog">Contribute an update</a>
+</div>

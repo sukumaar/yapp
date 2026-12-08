@@ -52,6 +52,15 @@ func Execute(ctx context.Context, args []string, stdout io.Writer) error {
 	}
 
 	switch args[0] {
+	case "update":
+		if len(args) != 1 {
+			return &ExitError{Code: 2, Message: "usage: yapp update"}
+		}
+		if err := catalog.Update(ctx); err != nil {
+			return err
+		}
+		_, err := fmt.Fprintln(stdout, "Catalog updated.")
+		return err
 	case "install":
 		return installApp(ctx, args[1:], stdout)
 	case "uninstall":
@@ -71,7 +80,7 @@ func Execute(ctx context.Context, args []string, stdout io.Writer) error {
 			return fmt.Errorf("write version: %w", err)
 		}
 		return nil
-	case "list", "search", "update", "outdated", "upgrade", "doctor", "cleanup":
+	case "list", "search", "outdated", "upgrade", "doctor", "cleanup":
 		return &ExitError{
 			Code:    1,
 			Message: fmt.Sprintf("%q is not implemented yet", args[0]),
@@ -490,14 +499,15 @@ Usage:
   yapp <command> [arguments]
 
 Available commands:
-  install <app>  Download and install an app from the built-in catalog
+  install <app>  Download and install an app from the local catalog
   uninstall <app> Remove an app installed by YAPP
+  update         Download the latest catalog
   info <app>     Show catalog, download, and installation details
   help           Show this help
   version        Show version information
 
 Planned commands (not implemented yet):
-  list, search, update, outdated, upgrade, doctor, cleanup
+  list, search, outdated, upgrade, doctor, cleanup
 `
 	if _, err := io.WriteString(w, help); err != nil {
 		return fmt.Errorf("write help: %w", err)

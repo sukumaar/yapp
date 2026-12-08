@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="96" viewBox="0 0 160 96">
+  <title>YAPP</title>
+  <rect width="160" height="96" rx="8" fill="#18181b"/>
+  <g fill="#fff" fill-rule="evenodd" transform="translate(16 24)">
+    <path d="M0 0h10l4 14L18 0h10L19 27v21H9V27Z"/>
+    <path d="M32 48 44 0h8l12 48H54l-2-10H44l-2 10Zm14-19h4l-2-12Z"/>
+    <path d="M70 0h15q13 0 13 16T85 32h-5v16H70Zm10 9v14h5q4 0 4-7t-4-7Z"/>
+    <path d="M104 0h15q13 0 13 16t-13 16h-5v16h-10Zm10 9v14h5q4 0 4-7t-4-7Z"/>
+  </g>
+</svg>

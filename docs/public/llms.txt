@@ -1,0 +1,25 @@
+# YAPP
+
+> YAPP is an open-source developer toolchain manager for developers and AI coding agents on Linux and macOS.
+
+YAPP is a compiled Go CLI that installs pinned language runtimes, SDKs, and build tools under ~/.yapp. It verifies archive SHA-256 checksums before extraction, caches verified downloads, and exposes selected commands through ~/.yapp/bin.
+
+Run yapp update before the first install or info command. Inspect a tool with yapp info <app>, install it with yapp install <app>, and source ~/.yapp/yapp-env.sh in the shell that runs the build. Runtime dependencies require separate installation. Catalog updates do not upgrade installed tools. YAPP is in early development.
+
+## Documentation
+
+- [Getting started](https://example.com/docs/getting-started.md): Source installation and first toolchain.
+- [Commands](https://example.com/docs/commands.md): Supported commands and manual replacement of installed releases.
+- [AI coding agents](https://example.com/docs/ai-coding-agents.md): Shell setup, inspection, installation, and build workflow.
+- [Catalog](https://example.com/docs/catalog.md): Tool definitions, downloads, dependencies, and trust model.
+- [Troubleshooting](https://example.com/docs/troubleshooting.md): Missing catalogs, shell environment, and command conflicts.
+- [Contributing](https://example.com/docs/contributing.md): CLI, catalog, and documentation changes.
+
+## Source repositories
+
+- [YAPP CLI](https://github.com/sukumaar/yapp): Implementation, installation scripts, tests, and README.
+- [YAPP catalog](https://github.com/sukumaar/yapp-catalog): Published catalog.yaml with upstream archives and hashes.
+
+## Optional
+
+- [JDK cold-install benchmark](https://github.com/sukumaar/yapp/blob/main/benchmark/results.md): A single Linux x86_64 cold-cache comparison, with logs and limitations.

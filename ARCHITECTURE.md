@@ -10,7 +10,7 @@ YAPP is implemented in Go as a single CLI binary. The repository uses a small `c
 cmd/yapp/                 # Executable entry point and process lifecycle
 internal/cli/             # Command parsing and user-facing CLI behavior
 internal/buildinfo/       # Version metadata embedded at build time
-internal/catalog/         # Validated, embedded YAML app catalog
+internal/catalog/         # Validated local YAML app catalog
 internal/installer/       # HTTPS download, checksum verification, safe extraction
 internal/commandlinks/    # Shared-bin links, collision checks, ownership cleanup
 internal/state/           # Local installation registry
@@ -20,7 +20,7 @@ Makefile                  # Local build with linker-injected version metadata
 
 Keep application packages under `internal/` until there is a concrete, stable API that other Go modules need to import. Add focused packages as real responsibilities are implemented; avoid placeholder packages and unnecessary abstraction layers. The module path is `github.com/sukumaar/yapp`.
 
-The module targets Go 1.27. Release builds should embed version, commit, and build-time metadata using linker flags. The CLI implements help, version, install, uninstall, and info for the Linux amd64, Linux arm64, and Darwin arm64 catalog artifacts. Other package-management commands and platforms remain unimplemented.
+The module requires Go 1.27.5 or newer, including the certificate validation and build-time code execution security fixes. Release builds should embed version, commit, and build-time metadata using linker flags. The CLI implements help, version, install, uninstall, and info for the Linux amd64, Linux arm64, and Darwin arm64 catalog artifacts. Other package-management commands and platforms remain unimplemented.
 
 ## Goals
 
@@ -42,17 +42,18 @@ YAPP has two sources of configuration:
 The CLI reads the catalog to select an app version and matching artifact, downloads and verifies it, installs it under the YAPP home directory, exposes its commands through `PATH`, and records the result in local state. It does not resolve or install runtime dependencies for that app.
 
 ```text
-YAPP repository/
-└── internal/catalog/catalog.yaml # Shared catalog source in this repository
+yapp-catalog repository/
+└── catalog.yaml          # Published catalog source
 
 ~/.yapp/
+├── catalog.yaml          # Validated catalog downloaded by yapp update
 ├── .yapp_config           # Local install state (JSON)
 ├── yapp-env.sh            # Generated environment variables and PATH
 ├── apps/                  # YAPP-managed installations
 └── cache/                 # Verified downloads named by checksum, app ID, version, and platform
 ```
 
-The catalog is embedded into the YAPP binary at build time. Updating a catalog entry currently requires rebuilding YAPP; a separate catalog refresh command is planned. Current entries support Linux amd64, Linux arm64, and Darwin arm64. Node.js 24.21.0 bundles npm 11.19.0, so both tools install together. Scala 3.9.0 is the current Scala LTS; Python, sbt, Go, and Rust do not designate an LTS release line.
+The catalog is published separately in [yapp-catalog](https://github.com/sukumaar/yapp-catalog). `yapp update` downloads its main-branch YAML over HTTPS, validates it, and atomically replaces `~/.yapp/catalog.yaml`. Commands read that local copy and report a missing catalog with instructions to run update. Updates have a 30-second timeout and a 4 MiB size limit. Failed downloads and invalid data preserve the saved catalog. Current entries support Linux amd64, Linux arm64, and Darwin arm64. Node.js 24.23.0 bundles npm 11.21.3, so both tools install together. Scala 3.9.0 is the current Scala LTS; Python, sbt, Go, and Rust do not designate an LTS release line.
 
 For Python, catalog exactly one release: the newest available version overall, across all minor lines. If Python 3.14.6, 3.14.7, and 3.14.8 are available, catalog only 3.14.8. If the choices are 3.13.3, 3.12.10, and 3.14.8, catalog only 3.14.8. Do not add older releases as parallel catalog entries.
 
@@ -60,7 +61,7 @@ Catalog final stable releases only. Never select alpha, beta, or release-candida
 
 ## Shared app catalog
 
-The catalog lives in `internal/catalog/catalog.yaml` in this GitHub repository so contributors can add apps and maintain download links through pull requests. It is embedded into release binaries. YAML is used because catalog entries are reviewed and edited by people; the schema is strict and unknown fields are rejected.
+The catalog lives in the root `catalog.yaml` of the separate yapp-catalog repository. Contributors publish tool definitions there. The parser and an offline test fixture live in this CLI repository. YAML is used because catalog entries are reviewed and edited by people; the schema is strict and unknown fields are rejected.
 
 Aliases are declared in the root `aliases` map, separately from `apps`. Each alias points directly to a catalog ID and is accepted by install, info, and uninstall. For example:
 
@@ -84,17 +85,17 @@ An illustrative entry:
 apps:
   jdk@25:
     name: Eclipse Temurin JDK 25
-    version: 25.0.4.1+1
-    semantic_version: "25.0.4"
-    release_url: https://github.com/adoptium/temurin25-binaries/releases/tag/jdk-25.0.4.1%2B1
+    version: 25.0.5.1+2
+    semantic_version: "25.0.5"
+    release_url: https://github.com/adoptium/temurin25-binaries/releases/tag/jdk-25.0.5.1%2B2
     artifacts:
       - os: linux
         arch: amd64
         format: tar.gz
-        url: https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.4.1%2B1/OpenJDK25U-jdk_x64_linux_hotspot_25.0.4.1_1.tar.gz
-        sha256: dbb698396d478e7fa2b1e50f4103324b2a99b90569ee27c33f2261f9215cf41e
+        url: https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jdk_x64_linux_hotspot_25.0.5.1_2.tar.gz
+        sha256: 760f91b22c3efc9bd1b64ff950598231be82928cc807e30691a0e7a2995a62c0
         strip_components: 1
-    install_path: apps/jdk/25.0.4.1+1
+    install_path: apps/jdk/25.0.5.1+2
     executables:
       - bin/java
     environment:
@@ -114,7 +115,7 @@ depends_on:
 
 Matching uses `github.com/Masterminds/semver/v3`. Supported forms include exact versions (`3.9.16`), comparisons (`>=17`, `<26`), caret (`^3.9.0`), tilde (`~3.9.0`), wildcards (`17.x`), hyphen ranges, space/comma-separated AND, and `||` OR. Partial versions such as `17` describe the 17.x range; a full three-part version pins a semantic version. Prereleases are excluded by default unless the constraint opts into them, but catalog entries must still use final stable releases only. SemVer build metadata does not affect matching. This is npm-style range support, not a guarantee of equivalence with every node-semver edge case or npm package-spec syntax (tags, Git URLs, etc.).
 
-Artifact `version` remains the exact upstream release identifier. An optional `semantic_version` explicitly supplies a full SemVer compatibility version for non-SemVer releases. For example, JDK release `25.0.4.1+1` declares `semantic_version: "25.0.4"`; its fourth component and build distinguish artifacts, not compatibility ranges. No implicit truncation occurs. Exact dependency pins use the semantic version, while the catalog version, URL, and checksum pin the full artifact.
+Artifact `version` remains the exact upstream release identifier. An optional `semantic_version` explicitly supplies a full SemVer compatibility version for non-SemVer releases. For example, JDK release `25.0.5.1+2` declares `semantic_version: "25.0.5"`; its fourth component and build distinguish artifacts, not compatibility ranges. No implicit truncation occurs. Exact dependency pins use the semantic version, while the catalog version, URL, and checksum pin the full artifact.
 
 Catalog validation resolves each dependency family and requires exactly one matching provider version to satisfy its range; unknown providers, ambiguous matches, and cycles are rejected. For example, `name: jdk` with `version: "25.x"` selects catalog entry `jdk@25`. At installation time, matching uses the recorded semantic version (or a valid recorded SemVer release). An old registry can reuse a catalog mapping only when its release, artifact URL, and checksum still match. System executables found through PATH or environment variables have unverified versions; their presence is not treated as proof of compatibility. Requirements are checked per dependency edge, including transitive requirements.
 
@@ -159,10 +160,10 @@ Example shape (illustrative):
   "apps": {
     "jdk@25": {
       "name": "Eclipse Temurin JDK 25",
-      "version": "25.0.4.1+1",
-      "path": "apps/jdk/25.0.4.1+1",
-      "artifactUrl": "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.4.1%2B1/OpenJDK25U-jdk_x64_linux_hotspot_25.0.4.1_1.tar.gz",
-      "sha256": "dbb698396d478e7fa2b1e50f4103324b2a99b90569ee27c33f2261f9215cf41e",
+      "version": "25.0.5.1+2",
+      "path": "apps/jdk/25.0.5.1+2",
+      "artifactUrl": "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jdk_x64_linux_hotspot_25.0.5.1_2.tar.gz",
+      "sha256": "760f91b22c3efc9bd1b64ff950598231be82928cc807e30691a0e7a2995a62c0",
       "os": "linux",
       "arch": "amd64",
       "installedAt": "2026-10-01T00:00:00Z"

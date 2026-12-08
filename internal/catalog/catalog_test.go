@@ -2,6 +2,7 @@ package catalog
 
 import (
 	"encoding/json"
+	"os"
 	"testing"
 
 	"gopkg.in/yaml.v3"
@@ -21,7 +22,7 @@ func TestVersionedIdentifiers(t *testing.T) {
 }
 
 func TestCatalogAliases(t *testing.T) {
-	c, err := Default()
+	c, err := fixtureCatalog()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -36,7 +37,7 @@ func TestCatalogAliases(t *testing.T) {
 		if err := c.Validate(); err == nil {
 			t.Errorf("Validate accepted alias %q with unknown target", alias)
 		}
-		c, err = Default()
+		c, err = fixtureCatalog()
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -44,7 +45,7 @@ func TestCatalogAliases(t *testing.T) {
 }
 
 func TestCatalogPlatforms(t *testing.T) {
-	c, err := Default()
+	c, err := fixtureCatalog()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -58,12 +59,12 @@ func TestCatalogPlatforms(t *testing.T) {
 }
 
 func TestNodeIncludesNPM(t *testing.T) {
-	c, err := Default()
+	c, err := fixtureCatalog()
 	if err != nil {
 		t.Fatal(err)
 	}
 	node := c.Apps["node@24"]
-	if node.Version != "24.21.0" || node.SemanticVersion != "24.21.0" {
+	if node.Version != "24.23.0" || node.SemanticVersion != "24.23.0" {
 		t.Fatalf("unexpected Node.js version: %s (%s)", node.Version, node.SemanticVersion)
 	}
 	for _, command := range []string{"bin/node", "bin/npm", "bin/npx"} {
@@ -133,7 +134,7 @@ func TestInstallModeValidation(t *testing.T) {
 		{"unsafe alias", InstallMode{Symlink: true, Binaries: []Binary{{Path: "bin/java", Name: "../tool"}}}, false},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			c, err := Default()
+			c, err := fixtureCatalog()
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -152,11 +153,11 @@ func TestDependencyConstraints(t *testing.T) {
 		constraint string
 		valid      bool
 	}{
-		{">=17", true}, {"25.0.4", true}, {"^25.0.0", true},
+		{">=17", true}, {"25.0.5", true}, {"^25.0.0", true},
 		{"<17", false}, {"25.0.3", false}, {"bad", false},
 	} {
 		t.Run(tt.constraint, func(t *testing.T) {
-			c, err := Default()
+			c, err := fixtureCatalog()
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -171,7 +172,7 @@ func TestDependencyConstraints(t *testing.T) {
 }
 
 func TestDependencyNameResolvesVersionedProvider(t *testing.T) {
-	c, err := Default()
+	c, err := fixtureCatalog()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -179,13 +180,13 @@ func TestDependencyNameResolvesVersionedProvider(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if id != "jdk@25" || app.Version != "25.0.4.1+1" {
+	if id != "jdk@25" || app.Version != "25.0.5.1+2" {
 		t.Fatalf("resolved %q at %q; want jdk@25", id, app.Version)
 	}
 }
 
 func TestNonSemVerReleaseNeedsExplicitMapping(t *testing.T) {
-	c, err := Default()
+	c, err := fixtureCatalog()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -195,4 +196,12 @@ func TestNonSemVerReleaseNeedsExplicitMapping(t *testing.T) {
 	if err := c.Validate(); err == nil {
 		t.Fatal("accepted unmapped four-part release")
 	}
+}
+
+func fixtureCatalog() (Catalog, error) {
+	data, err := os.ReadFile("testdata/catalog.yaml")
+	if err != nil {
+		return Catalog{}, err
+	}
+	return Parse(data)
 }
