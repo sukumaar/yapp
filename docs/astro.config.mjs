@@ -2,12 +2,10 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import starlightThemeBlack from 'starlight-theme-black';
 
-// Replace this placeholder before publishing the site.
-const siteUrl = 'https://sukumaar.github.com';
+const siteUrl = 'https://yapp.sukumaar.com';
 
 export default defineConfig({
   site: siteUrl,
-  base : '/yapp',
   integrations: [starlight({
     title: 'YAPP',
     description: 'Install pinned developer toolchains with YAPP, an open-source CLI for developers and AI coding agents on Linux and macOS.',

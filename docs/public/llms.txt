@@ -8,12 +8,12 @@ Run yapp update before the first install or info command. Inspect a tool with ya
 
 ## Documentation
 
-- [Getting started](sukumaar.github.io/yapp/docs/getting-started.md): Source installation and first toolchain.
-- [Commands](sukumaar.github.io/yapp/docs/commands.md): Supported commands and manual replacement of installed releases.
-- [AI coding agents](sukumaar.github.io/yapp/docs/ai-coding-agents.md): Shell setup, inspection, installation, and build workflow.
-- [Catalog](sukumaar.github.io/yapp/docs/catalog.md): Tool definitions, downloads, dependencies, and trust model.
-- [Troubleshooting](sukumaar.github.io/yapp/docs/troubleshooting.md): Missing catalogs, shell environment, and command conflicts.
-- [Contributing](sukumaar.github.io/yapp/docs/contributing.md): CLI, catalog, and documentation changes.
+- [Getting started](https://yapp.sukumaar.com/docs/getting-started.md): Source installation and first toolchain.
+- [Commands](https://yapp.sukumaar.com/docs/commands.md): Supported commands and manual replacement of installed releases.
+- [AI coding agents](https://yapp.sukumaar.com/docs/ai-coding-agents.md): Shell setup, inspection, installation, and build workflow.
+- [Catalog](https://yapp.sukumaar.com/docs/catalog.md): Tool definitions, downloads, dependencies, and trust model.
+- [Troubleshooting](https://yapp.sukumaar.com/docs/troubleshooting.md): Missing catalogs, shell environment, and command conflicts.
+- [Contributing](https://yapp.sukumaar.com/docs/contributing.md): CLI, catalog, and documentation changes.
 
 ## Source repositories
 

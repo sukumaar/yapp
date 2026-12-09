@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: sukumaar.github.io/yapp/sitemap-index.xml
+Sitemap: https://yapp.sukumaar.com/sitemap-index.xml
