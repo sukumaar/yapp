@@ -1,15 +1,15 @@
 ---
-const { hero } = Astro.locals.starlightRoute.entry.data;
+const { hero, title, description } = Astro.locals.starlightRoute.entry.data;
 ---
 
 <section class="hero" data-layout="media-right" aria-labelledby="_top">
   <div class="hero-info">
-    <h1 id="_top" set:html={hero?.title} />
-    <p class="tagline">{hero?.tagline}</p>
+    <h1 id="_top" data-page-title set:html={hero?.title ?? title} />
+    <p class="tagline">{hero?.tagline ?? description}</p>
     <div class="hero-actions">
-      {hero?.actions.map((action) => (
-        <a class:list={['hero-link', action.variant]} href={action.link}>
-          {action.text}
+      {hero?.actions.map(({ attrs: { class: className, ...attrs } = {}, variant, link, text }) => (
+        <a {...attrs} class:list={['hero-link', variant, className]} href={link}>
+          {text}
         </a>
       ))}
       <em class="development-status">In early development</em>

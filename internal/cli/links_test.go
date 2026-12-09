@@ -50,6 +50,9 @@ func TestExistingInstallLinksAndUninstall(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	if !strings.Contains(output.String(), `. "$HOME/.yapp/yapp-env.sh"`) || strings.Contains(output.String(), "reload ~/.bashrc") {
+		t.Fatalf("missing portable environment activation command: %s", output.String())
+	}
 	for _, name := range []string{"java", "javac", "javap", "jar", "jshell"} {
 		if _, err := os.Readlink(filepath.Join(yapp, "bin", name)); err != nil {
 			t.Fatal(err)

@@ -36,3 +36,27 @@ func TestWriteAppInfo(t *testing.T) {
 		}
 	}
 }
+
+func TestWriteAppInfoCommandExposure(t *testing.T) {
+	for _, test := range []struct {
+		name     string
+		mode     *catalog.InstallMode
+		commands string
+		wantPath bool
+	}{
+		{"legacy", nil, "tool", true},
+		{"links", &catalog.InstallMode{Symlink: true, Binaries: []catalog.Binary{{Path: "bin/tool", Name: "renamed"}}}, "renamed", false},
+		{"disabled", &catalog.InstallMode{Symlink: false, Binaries: []catalog.Binary{{Path: "bin/tool"}}}, "none", false},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			app := catalog.App{Executables: []string{"bin/tool"}, InstallMode: test.mode, Environment: catalog.EnvironmentConfig{Paths: []string{"bin"}}}
+			var output bytes.Buffer
+			if err := writeAppInfo(&output, "tool", app, state.Install{}, false); err != nil {
+				t.Fatal(err)
+			}
+			if !strings.Contains(output.String(), "Commands:     "+test.commands+"\n") || strings.Contains(output.String(), "PATH entries:") != test.wantPath {
+				t.Fatalf("incorrect command exposure: %s", output.String())
+			}
+		})
+	}
+}

@@ -159,7 +159,7 @@ func installApp(ctx context.Context, args []string, stdout io.Writer) error {
 			if err := configureShell(userHome, shell, catalogData, current, report); err != nil {
 				return fmt.Errorf("%s is installed, but shell configuration failed: %w", app.Name, err)
 			}
-			report(fmt.Sprintf("%s %s is already installed; reload ~/.%src for initial setup or changed environment variables", app.Name, app.Version, shell), 0, 0)
+			report(fmt.Sprintf("%s %s is already installed; run . \"$HOME/.yapp/yapp-env.sh\" to load the environment in this shell", app.Name, app.Version), 0, 0)
 			return reportDependencyHints(report, yappHome, catalogData, app, current)
 		}
 
@@ -180,7 +180,7 @@ func installApp(ctx context.Context, args []string, stdout io.Writer) error {
 		if err := configureShell(userHome, shell, catalogData, current, report); err != nil {
 			return fmt.Errorf("installed %s, but could not configure shell PATH: %w", app.Name, err)
 		}
-		report(fmt.Sprintf("Installed %s %s at %s. Reload ~/.%src for initial setup or changed environment variables", app.Name, app.Version, installPath, shell), 0, 0)
+		report(fmt.Sprintf("Installed %s %s at %s. Run . \"$HOME/.yapp/yapp-env.sh\" to load the environment in this shell", app.Name, app.Version, installPath), 0, 0)
 		return reportDependencyHints(report, yappHome, catalogData, app, current)
 	})
 	if err != nil {
@@ -311,14 +311,18 @@ func writeAppInfo(w io.Writer, id string, app catalog.App, installed state.Insta
 	for _, binary := range app.LinkedBinaries() {
 		commands = append(commands, binary.CommandName())
 	}
-	if len(commands) == 0 {
+	if app.InstallMode == nil {
 		commands = append(commands, app.Executables...)
 		for i := range commands {
 			commands[i] = filepath.Base(commands[i])
 		}
 	}
 	sort.Strings(commands)
-	fmt.Fprintf(&output, "Commands:     %s\n", strings.Join(commands, ", "))
+	commandList := strings.Join(commands, ", ")
+	if commandList == "" {
+		commandList = "none"
+	}
+	fmt.Fprintf(&output, "Commands:     %s\n", commandList)
 	if app.ReleaseURL != "" {
 		fmt.Fprintf(&output, "Release:      %s\n", app.ReleaseURL)
 	}
@@ -349,7 +353,7 @@ func writeAppInfo(w io.Writer, id string, app catalog.App, installed state.Insta
 			fmt.Fprintf(&output, "  %s=%s\n", name, value)
 		}
 	}
-	if len(app.Environment.Paths) > 0 {
+	if app.InstallMode == nil && len(app.Environment.Paths) > 0 {
 		fmt.Fprintf(&output, "PATH entries: %s\n", strings.Join(app.Environment.Paths, ", "))
 	}
 	if _, err := io.WriteString(w, output.String()); err != nil {
